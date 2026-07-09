@@ -295,7 +295,7 @@
         node: "layer_2",
         name: "ARROW",
         bindings: [
-          "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&kp P",
+          "&mo 3", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&kp P",
           "&trans", "&trans", "&trans", "&trans", "&trans", "&kp LEFT", "&kp DOWN", "&kp UP", "&kp RIGHT", "&trans",
           "&trans", "&trans", "&trans", "&trans", "&trans", "&none", "&none", "&trans", "&trans", "&trans", "&trans", "&trans",
           "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&none"
@@ -332,6 +332,10 @@
       {
         title: "Profile Details",
         items: ["Scroll: vertical + horizontal reversed", "Gesture: Left/Right/Up = Ctrl+Arrow", "Gesture Down: none"]
+      },
+      {
+        title: "Combos",
+        items: ["Positions 0 + 1: Escape on layers 0-3"]
       }
     ];
 
@@ -357,6 +361,7 @@
       if (parts[0] === "&kp") return { main: names[parts[1]] || parts[1], sub: shifted[parts[1]] ? `S ${shifted[parts[1]]}` : "", cls: "" };
       if (parts[0] === "&mkp") return { main: names[parts[1]] || parts[1], sub: "", cls: "" };
       if (parts[0] === "&mt") return { main: names[parts[2]] || parts[2], sub: `H ${names[parts[1]] || parts[1]}`, cls: "modtap" };
+      if (parts[0] === "&mo") return { main: `Layer ${parts[1]}`, sub: "Hold", cls: "layer-key" };
       if (parts[0] === "&lt") return { main: names[parts[2]] || parts[2], sub: `L${parts[1]}`, cls: "layer-key" };
       if (parts[0] === "&bt") return { main: parts.slice(1).join(" "), sub: "", cls: "" };
       return { main: binding.replace(/^&/, ""), sub: "", cls: "" };

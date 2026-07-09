@@ -95,10 +95,10 @@
             layers = <0>;
         };
 
-        tab {
-            bindings = <&kp TAB>;
+        top_left_escape {
+            bindings = <&kp ESCAPE>;
             key-positions = <0 1>; /* Q + W */
-            layers = <0>;
+            layers = <0 1 2 3>;
         };
 
         line_home {
@@ -161,7 +161,7 @@
         layer_2 {
             display-name = "ARROW";
             bindings = <
-                &trans    &trans    &trans    &trans    &trans                            &trans    &trans    &trans    &trans    &kp P
+                &mo 3     &trans    &trans    &trans    &trans                            &trans    &trans    &trans    &trans    &kp P
                 &trans    &trans    &trans    &trans    &trans                            &kp LEFT  &kp DOWN  &kp UP    &kp RIGHT &trans
                 &trans    &trans    &trans    &trans    &trans    &none       &none       &trans    &trans    &trans    &trans    &trans
                                     &trans    &trans    &trans    &trans    &trans       &trans    &trans    &none
