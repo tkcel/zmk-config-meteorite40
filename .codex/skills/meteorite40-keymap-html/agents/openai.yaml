@@ -1,0 +1,3 @@
+display_name: Meteorite40 Keymap HTML
+short_description: Edit this repo's Meteorite40 keymap from the visual HTML workflow.
+default_prompt: Use this repository skill to apply a copied visual-keymap request to the Meteorite40 ZMK config, keep the HTML viewer in sync, and verify the firmware build path.
