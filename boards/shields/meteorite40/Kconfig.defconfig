@@ -1,0 +1,5 @@
+if SHIELD_METEORITE40
+
+config ZMK_KEYBOARD_NAME
+    default "meteorite40"
+endif

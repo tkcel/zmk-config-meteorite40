@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meteorite40 Split Keymap</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --ink: #1f2937;
+      --muted: #667085;
+      --line: #d7dee8;
+      --key: #ffffff;
+      --empty: #f1f5f9;
+      --layer: #e8f2ff;
+      --modtap: #fff3dc;
+      --accent: #0f766e;
+      --unit: clamp(30px, 4.55vw, 48px);
+      --gap: 4px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .top {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .hint,
+    .toast {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .layers {
+      display: grid;
+      gap: 10px;
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .setting {
+      min-height: 42px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .setting strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .setting span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .setting ul {
+      margin: 5px 0 0;
+      padding-left: 15px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .setting li + li {
+      margin-top: 2px;
+    }
+
+    .layer {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .layer-head {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .layer-head strong {
+      font-size: 13px;
+    }
+
+    .layer-head span {
+      color: var(--muted);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .ball {
+      margin-left: auto;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .board-scroll {
+      overflow-x: auto;
+      padding: 8px;
+    }
+
+    .board {
+      position: relative;
+      width: calc(12 * var(--unit) + 11 * var(--gap));
+      height: calc(4 * var(--unit) + 3 * var(--gap));
+      margin: 0 auto;
+    }
+
+    .key {
+      position: absolute;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      align-items: center;
+      justify-items: center;
+      min-width: 0;
+      height: var(--unit);
+      padding: 3px 2px 2px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: var(--key);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .key:hover {
+      border-color: var(--accent);
+      outline: 2px solid rgba(15, 118, 110, 0.14);
+    }
+
+    .key.empty {
+      border-style: dashed;
+      background: var(--empty);
+      color: #94a3b8;
+    }
+
+    .key.layer-key {
+      background: var(--layer);
+      border-color: #9bc3ff;
+    }
+
+    .key.modtap {
+      background: var(--modtap);
+      border-color: #f2be70;
+    }
+
+    .main {
+      width: 100%;
+      overflow: hidden;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .sub {
+      width: 100%;
+      overflow: hidden;
+      color: var(--muted);
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    .toast {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      max-width: min(420px, calc(100vw - 24px));
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(31, 41, 55, 0.14);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 120ms ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .top {
+        display: block;
+      }
+
+      .hint {
+        margin-top: 3px;
+      }
+
+      .settings {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>Meteorite40 Split Keymap</h1>
+      <div class="hint">全レイヤー一覧。キークリックで修正依頼用テキストをコピー。</div>
+    </header>
+    <section class="settings" id="settings"></section>
+    <section class="layers" id="layers"></section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const layout = [
+      [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0],
+      [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1],
+      [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2],
+      [1.75, 3], [2.75, 3], [3.75, 3, 1.25], [5, 3], [6, 3], [7, 3, 1.25], [8.25, 3], [9.25, 3]
+    ];
+
+    const layers = [
+      {
+        node: "win_default_layer",
+        name: "BASE",
+        bindings: [
+          "&kp Q", "&kp W", "&kp E", "&kp R", "&kp T", "&kp Y", "&kp U", "&kp I", "&kp O", "&kp BSPC",
+          "&mt LCTRL A", "&kp S", "&kp D", "&kp F", "&kp G", "&kp H", "&kp J", "&kp K", "&kp L", "&kp ENTER",
+          "&mt LSHIFT Z", "&kp X", "&kp C", "&kp V", "&kp B", "&mkp MB1", "&mkp MB2", "&kp N", "&kp M", "&kp COMMA", "&kp DOT", "&kp RSHIFT",
+          "&kp LGUI", "&kp LALT", "&lt 2 LANG2", "&lt 1 SPACE", "&lt 1 SPACE", "&lt 2 LANG1", "&kp RCTRL", "&kp TAB"
+        ]
+      },
+      {
+        node: "layer_1",
+        name: "NUM / SYMBOL",
+        bindings: [
+          "&kp N1", "&kp N2", "&kp N3", "&kp N4", "&kp N5", "&kp N6", "&kp N7", "&kp N8", "&kp N9", "&kp N0",
+          "&trans", "&trans", "&trans", "&trans", "&trans", "&kp GRAVE", "&kp SQT", "&kp EQUAL", "&kp BSLH", "&kp SEMI",
+          "&trans", "&trans", "&trans", "&trans", "&trans", "&none", "&none", "&kp MINUS", "&kp SLASH", "&kp LBKT", "&kp RBKT", "&trans",
+          "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&none"
+        ]
+      },
+      {
+        node: "layer_2",
+        name: "ARROW",
+        bindings: [
+          "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&kp P",
+          "&trans", "&trans", "&trans", "&trans", "&trans", "&kp LEFT", "&kp DOWN", "&kp UP", "&kp RIGHT", "&trans",
+          "&trans", "&trans", "&trans", "&trans", "&trans", "&none", "&none", "&trans", "&trans", "&trans", "&trans", "&trans",
+          "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&none"
+        ]
+      },
+      {
+        node: "layer_3",
+        name: "SETTING",
+        bindings: [
+          "&studio_bt", "&none", "&none", "&none", "&none", "&bt BT_SEL 0", "&bt BT_SEL 1", "&bt BT_SEL 2", "&bt BT_SEL 3", "&bt BT_SEL 4",
+          "&none", "&none", "&none", "&none", "&none", "&bt BT_CLR", "&bt BT_CLR_ALL", "&none", "&none", "&none",
+          "&none", "&none", "&none", "&none", "&none", "&none", "&none", "&bootloader", "&none", "&none", "&none", "&none",
+          "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&trans", "&none"
+        ]
+      }
+    ];
+
+    const ballProfiles = [
+      { label: "Cursor 400" },
+      { label: "Scroll Rev" },
+      { label: "Ctrl Arrow" },
+      { label: "Cursor 400" }
+    ];
+
+    const trackballSettings = [
+      {
+        title: "Global",
+        items: ["CPI: 400", "Rotation: 20°", "Motion scaling: off", "Processor order: rotation → profile → scaler"]
+      },
+      {
+        title: "Layer Profiles",
+        items: ["BASE: Cursor", "NUM / SYMBOL: Scroll", "ARROW: Gesture", "SETTING: Cursor"]
+      },
+      {
+        title: "Profile Details",
+        items: ["Scroll: vertical + horizontal reversed", "Gesture: Left/Right/Up = Ctrl+Arrow", "Gesture Down: none"]
+      }
+    ];
+
+    const names = {
+      BSPC: "Bspc", ENTER: "Enter", TAB: "Tab", LGUI: "LGui", LALT: "LAlt", RCTRL: "RCtrl", RSHIFT: "RShift",
+      LANG1: "Kana", LANG2: "Eisu", COMMA: ",", DOT: ".", SQT: "'", BSLH: "\\", GRAVE: "`", SEMI: ";",
+      SLASH: "/", LBKT: "[", RBKT: "]", EQUAL: "=", MINUS: "-",
+      N0: "0", N1: "1", N2: "2", N3: "3", N4: "4", N5: "5", N6: "6", N7: "7", N8: "8", N9: "9",
+      LEFT: "Left", DOWN: "Down", UP: "Up", RIGHT: "Right", MB1: "LClick", MB2: "RClick", MB4: "Back", MB5: "Fwd"
+    };
+
+    const shifted = {
+      GRAVE: "~", N1: "!", N2: "@", N3: "#", N4: "$", N5: "%", N6: "^", N7: "&", N8: "*", N9: "(", N0: ")",
+      MINUS: "_", EQUAL: "+", LBKT: "{", RBKT: "}", BSLH: "|", SEMI: ":", SQT: "\"", COMMA: "<", DOT: ">", SLASH: "?"
+    };
+
+    function info(binding) {
+      const parts = binding.split(/\s+/);
+      if (binding === "&none") return { main: "空", sub: "", cls: "empty" };
+      if (binding === "&trans") return { main: "透過", sub: "", cls: "empty" };
+      if (binding === "&bootloader") return { main: "Boot", sub: "", cls: "" };
+      if (binding === "&studio_bt") return { main: "Studio", sub: "", cls: "" };
+      if (parts[0] === "&kp") return { main: names[parts[1]] || parts[1], sub: shifted[parts[1]] ? `S ${shifted[parts[1]]}` : "", cls: "" };
+      if (parts[0] === "&mkp") return { main: names[parts[1]] || parts[1], sub: "", cls: "" };
+      if (parts[0] === "&mt") return { main: names[parts[2]] || parts[2], sub: `H ${names[parts[1]] || parts[1]}`, cls: "modtap" };
+      if (parts[0] === "&lt") return { main: names[parts[2]] || parts[2], sub: `L${parts[1]}`, cls: "layer-key" };
+      if (parts[0] === "&bt") return { main: parts.slice(1).join(" "), sub: "", cls: "" };
+      return { main: binding.replace(/^&/, ""), sub: "", cls: "" };
+    }
+
+    function requestText(layer, index, binding) {
+      const shown = info(binding);
+      const label = shown.sub ? `${shown.main} / ${shown.sub}` : shown.main;
+      return [
+        `Meteorite40 の ${layer.name} layer (${layer.node}) の position ${index} を変更したいです。`,
+        `現在: ${binding} (${label})`,
+        "変更後: "
+      ].join("\n");
+    }
+
+    async function copy(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast("コピーしました");
+      } catch {
+        toast("コピーできませんでした");
+      }
+    }
+
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.classList.remove("show"), 1300);
+    }
+
+    function render() {
+      renderSettings();
+      const root = document.getElementById("layers");
+      root.innerHTML = "";
+      layers.forEach((layer, layerIndex) => {
+        const section = document.createElement("section");
+        section.className = "layer";
+        const ball = ballProfiles[layerIndex] || { label: "Cursor" };
+        section.innerHTML = [
+          `<div class="layer-head"><strong>${layer.name}</strong><span>${layer.node}</span><b class="ball">Ball: ${escapeHtml(ball.label)}</b></div>`
+        ].join("");
+        const scroll = document.createElement("div");
+        scroll.className = "board-scroll";
+        const board = document.createElement("div");
+        board.className = "board";
+        layout.forEach(([x, y, w = 1], index) => {
+          const binding = layer.bindings[index] || "&none";
+          const shown = info(binding);
+          const key = document.createElement("button");
+          key.type = "button";
+          key.className = `key ${shown.cls}`;
+          key.style.left = `calc(${x} * (var(--unit) + var(--gap)))`;
+          key.style.top = `calc(${y} * (var(--unit) + var(--gap)))`;
+          key.style.width = `calc(${w} * var(--unit) + ${w - 1} * var(--gap))`;
+          key.title = `${index}: ${binding}`;
+          key.innerHTML = `<span class="main">${escapeHtml(shown.main)}</span><span class="sub">${escapeHtml(shown.sub || String(index))}</span>`;
+          key.addEventListener("click", () => copy(requestText(layer, index, binding)));
+          board.append(key);
+        });
+        scroll.append(board);
+        section.append(scroll);
+        root.append(section);
+      });
+    }
+
+    function renderSettings() {
+      const root = document.getElementById("settings");
+      root.innerHTML = "";
+      trackballSettings.forEach((group) => {
+        const card = document.createElement("div");
+        card.className = "setting";
+        card.innerHTML = [
+          `<strong>${escapeHtml(group.title)}</strong>`,
+          `<ul>${group.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
+        ].join("");
+        root.append(card);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
