@@ -15,7 +15,7 @@
 
 ## Trackball
 
-- BASE: cursor profile, CPI 400.
+- BASE: cursor profile, CPI 320.
 - NUM / SYMBOL: scroll profile, reversed.
 - ARROW: gesture profile, Left/Right/Up mapped to Ctrl+Arrow, Down no-op.
 - SETTING: cursor profile, same as BASE.

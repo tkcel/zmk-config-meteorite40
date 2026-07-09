@@ -13,7 +13,7 @@
 #define RC(row, col) (((row) << 8) + (col))
 #include <input/processors.dtsi>
 
-#define DEFAULT_CPI 400         // トラックボールの感度
+#define DEFAULT_CPI 320         // トラックボールの感度
 #define ROTATION_ANGLE 20       // トラックボールのY軸を回転
 #define CLIPPER_THRESHOLD 20    // スクロール時に斜めの値をクリップ
 

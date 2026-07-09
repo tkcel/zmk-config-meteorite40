@@ -161,8 +161,8 @@
         layer_2 {
             display-name = "ARROW";
             bindings = <
-                &mo 3     &trans    &trans    &trans    &trans                            &trans    &trans    &trans    &trans    &kp P
-                &trans    &trans    &trans    &trans    &trans                            &kp LEFT  &kp DOWN  &kp UP    &kp RIGHT &trans
+                &mo 3     &trans    &trans    &trans    &trans                            &trans    &trans    &kp UP    &trans    &kp P
+                &trans    &trans    &trans    &trans    &trans                            &trans    &kp LEFT  &kp DOWN  &kp RIGHT &trans
                 &trans    &trans    &trans    &trans    &trans    &none       &none       &trans    &trans    &trans    &trans    &trans
                                     &trans    &trans    &trans    &trans    &trans       &trans    &trans    &none
             >;
